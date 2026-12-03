@@ -1,0 +1,48 @@
+{% extends "core/base.html" %}
+{% block title %}Doctor dashboard{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head section-head">
+    <div><h1>Good day, {{ doctor }}</h1><p>Your patient appointments at a glance.</p></div>
+    <a href="{% url 'doctor_schedule' %}" class="btn btn-ghost">Manage schedule</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><span>Today</span><strong>{{ stats.today }}</strong></div>
+    <div class="stat"><span>Awaiting confirmation</span><strong>{{ stats.pending }}</strong></div>
+    <div class="stat"><span>Total patients</span><strong>{{ stats.patients }}</strong></div>
+  </div>
+
+  <div class="tabs">
+    <a href="?tab=upcoming" class="{% if tab == 'upcoming' %}active{% endif %}">Upcoming</a>
+    <a href="?tab=today" class="{% if tab == 'today' %}active{% endif %}">Today</a>
+    <a href="?tab=past" class="{% if tab == 'past' %}active{% endif %}">Past</a>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Patient</th><th>Date & time</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for a in appointments %}
+        <tr>
+          <td><strong>{{ a.patient }}</strong><br><span class="muted small">{{ a.patient.phone|default:a.patient.email }}</span></td>
+          <td>{{ a.date|date:"D, j M" }}<br><span class="muted small">{{ a.time|time:"g:i A" }}</span></td>
+          <td class="muted">{{ a.reason|default:"—" }}</td>
+          <td>{% include "core/_appt_status.html" %}</td>
+          <td><div class="actions">
+            {% if a.status == "pending" %}
+              <form method="post" action="{% url 'update_status' a.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button name="status" value="confirmed" class="btn btn-primary btn-sm">Confirm</button></form>
+            {% endif %}
+            {% if a.status == "pending" or a.status == "confirmed" %}
+              <form method="post" action="{% url 'update_status' a.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button name="status" value="completed" class="btn btn-ghost btn-sm">Done</button></form>
+              <form method="post" action="{% url 'update_status' a.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button name="status" value="cancelled" class="btn btn-danger btn-sm">Cancel</button></form>
+            {% else %}<span class="muted small">—</span>{% endif %}
+          </div></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5"><div class="empty">Nothing here yet.</div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

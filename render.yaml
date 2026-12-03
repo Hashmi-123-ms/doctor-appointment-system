@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: doctor-appointment-system
+    runtime: python
+    plan: free
+    buildCommand: ./build.sh
+    startCommand: gunicorn docbook.wsgi:application
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ADMIN_PASSWORD
+        sync: false

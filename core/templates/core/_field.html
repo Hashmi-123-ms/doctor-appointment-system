@@ -1,0 +1,5 @@
+<div class="field{% if field.widget_type == 'textarea' %} full{% endif %}">
+  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+  {{ field }}
+  {% if field.errors %}{{ field.errors }}{% endif %}
+</div>

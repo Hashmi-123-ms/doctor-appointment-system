@@ -1,0 +1,25 @@
+{% extends "core/base.html" %}
+{% block title %}Find doctors{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <h1>Find a doctor</h1>
+    <p>{{ doctors|length }} doctor{{ doctors|length|pluralize }} available</p>
+  </div>
+  <form class="inline-form" style="margin-bottom:16px">
+    <div class="field"><input type="search" name="q" value="{{ q }}" placeholder="Search name or speciality…"></div>
+    {% if spec %}<input type="hidden" name="specialization" value="{{ spec }}">{% endif %}
+    <button class="btn btn-primary">Search</button>
+  </form>
+  <div class="chips" style="margin-bottom:24px">
+    <a class="chip {% if not spec %}active{% endif %}" href="?q={{ q|urlencode }}">All</a>
+    {% for s in specializations %}
+      <a class="chip {% if spec == s.pk|stringformat:'s' %}active{% endif %}" href="?specialization={{ s.pk }}&q={{ q|urlencode }}">{{ s.name }}</a>
+    {% endfor %}
+  </div>
+  <div class="grid grid-3">
+    {% for d in doctors %}{% include "core/_doctor_card.html" %}
+    {% empty %}<div class="empty" style="grid-column:1/-1">No doctors match your search.</div>{% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% block title %}Bookings{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head"><h1>Bookings</h1><p>{{ appointments|length }} booking{{ appointments|length|pluralize }}</p></div>
+  {% include "core/_admin_nav.html" %}
+  <div class="tabs">
+    <a href="?" class="{% if not status %}active{% endif %}">All</a>
+    {% for v, label in statuses %}<a href="?status={{ v }}" class="{% if status == v %}active{% endif %}">{{ label }}</a>{% endfor %}
+  </div>
+  {% include "core/_appt_table.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Patient</th><th>Doctor</th><th>Date & time</th><th>Status</th><th>Change</th></tr></thead>
+    <tbody>
+    {% for a in appointments %}
+      <tr>
+        <td><strong>{{ a.patient }}</strong></td>
+        <td>{{ a.doctor }}</td>
+        <td>{{ a.date|date:"j M Y" }}<br><span class="muted small">{{ a.time|time:"g:i A" }}</span></td>
+        <td>{% include "core/_appt_status.html" %}</td>
+        <td>
+          <form method="post" action="{% url 'admin_update_appointment' a.pk %}" class="inline-form">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <select name="status" onchange="this.form.submit()" style="width:auto;padding:6px 10px">
+              <option value="pending" {% if a.status == "pending" %}selected{% endif %}>Pending</option>
+              <option value="confirmed" {% if a.status == "confirmed" %}selected{% endif %}>Confirmed</option>
+              <option value="completed" {% if a.status == "completed" %}selected{% endif %}>Completed</option>
+              <option value="cancelled" {% if a.status == "cancelled" %}selected{% endif %}>Cancelled</option>
+            </select>
+          </form>
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="5"><div class="empty">No bookings yet.</div></td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>

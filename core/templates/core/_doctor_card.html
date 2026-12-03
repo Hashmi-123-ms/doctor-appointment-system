@@ -1,0 +1,17 @@
+<a href="{% url 'doctor_detail' d.pk %}" class="card doc-card" style="color:inherit">
+  <div class="doc-top">
+    <div class="avatar">{{ d.initials }}</div>
+    <div>
+      <h3>{{ d }}</h3>
+      <span class="tag">{{ d.specialization|default:"General" }}</span>
+    </div>
+  </div>
+  <div class="doc-meta">
+    <span>{{ d.experience_years }} yrs exp.</span>
+    {% if d.qualification %}<span>{{ d.qualification }}</span>{% endif %}
+  </div>
+  <div class="doc-foot">
+    <span class="fee">₹{{ d.fee }} <span class="muted small">/ visit</span></span>
+    <span class="btn btn-ghost btn-sm">Book →</span>
+  </div>
+</a>

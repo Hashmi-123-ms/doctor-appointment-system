@@ -1,0 +1,18 @@
+{% extends "core/base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<div class="container form-wrap" style="max-width:560px">
+  <div class="card">
+    <h1 style="font-size:1.6rem">Create your account</h1>
+    <p class="muted" style="margin:6px 0 20px">Book and manage doctor appointments online.</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-grid">
+        {% for field in form %}{% include "core/_field.html" %}{% endfor %}
+      </div>
+      <button class="btn btn-primary btn-block" style="margin-top:6px">Sign up</button>
+    </form>
+    <p class="muted small" style="margin-top:16px;text-align:center">Already registered? <a href="{% url 'login' %}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}

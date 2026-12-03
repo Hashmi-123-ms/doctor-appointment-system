@@ -1,0 +1,18 @@
+{% extends "core/base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="container form-wrap">
+  <div class="card">
+    <h1 style="font-size:1.6rem">Welcome back</h1>
+    <p class="muted" style="margin:6px 0 20px">Log in as a patient, doctor or admin.</p>
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="msg error" style="margin-bottom:14px">Incorrect username or password.</div>{% endif %}
+      {% for field in form %}{% include "core/_field.html" %}{% endfor %}
+      <input type="hidden" name="next" value="{{ request.GET.next }}">
+      <button class="btn btn-primary btn-block">Log in</button>
+    </form>
+    <p class="muted small" style="margin-top:16px;text-align:center">New here? <a href="{% url 'signup' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">Create a patient account</a></p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "core/base.html" %}
+{% block title %}{{ doctor }}{% endblock %}
+{% block content %}
+<div class="container" style="padding-top:32px">
+  <div class="two-col">
+    <div class="card">
+      <div class="avatar lg">{{ doctor.initials }}</div>
+      <h1 style="margin-top:16px;font-size:1.6rem">{{ doctor }}</h1>
+      <p style="margin:6px 0 14px"><span class="tag">{{ doctor.specialization|default:"General" }}</span></p>
+      <div class="doc-meta" style="flex-wrap:wrap">
+        <span>{{ doctor.experience_years }} yrs experience</span>
+        {% if doctor.qualification %}<span>{{ doctor.qualification }}</span>{% endif %}
+      </div>
+      {% if doctor.bio %}<p style="margin-top:16px">{{ doctor.bio }}</p>{% endif %}
+      <div class="doc-foot" style="margin-top:18px">
+        <span class="muted">Consultation fee</span><span class="fee">₹{{ doctor.fee }}</span>
+      </div>
+      <h3 style="margin:22px 0 10px">Weekly hours</h3>
+      {% for day, ranges in hours %}
+        <div class="hours-row"><span>{{ day }}</span><span>{{ ranges }}</span></div>
+      {% empty %}<p class="muted small">No hours published yet.</p>{% endfor %}
+    </div>
+
+    <div class="card">
+      <h2>Book an appointment</h2>
+      <p class="muted small" style="margin:4px 0 16px">Choose a day, then a time.</p>
+      <div class="days">
+        {% for d in days %}
+          <a href="?date={{ d.date|date:'Y-m-d' }}" class="day {% if d.date == selected %}active{% endif %} {% if not d.works %}off{% endif %}">
+            <small>{{ d.date|date:"D" }}</small><strong>{{ d.date|date:"j" }}</strong><small>{{ d.date|date:"M" }}</small>
+          </a>
+        {% endfor %}
+      </div>
+
+      <form method="post" action="{% url 'book' doctor.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="date" value="{{ selected|date:'Y-m-d' }}">
+        <h3 style="margin-top:20px">{{ selected|date:"l, j F" }}</h3>
+        {% if slots %}
+          <div class="slots">
+            {% for t in slots %}
+              <label class="slot"><input type="radio" name="time" value="{{ t|time:'H:i' }}" required {% if forloop.first %}checked{% endif %}><span>{{ t|time:"g:i A" }}</span></label>
+            {% endfor %}
+          </div>
+          <div class="field">
+            <label for="reason">Reason for visit <span class="muted">(optional)</span></label>
+            <input type="text" id="reason" name="reason" maxlength="255" placeholder="e.g. Fever for 3 days">
+          </div>
+          {% if user.is_authenticated %}
+            {% if user.is_patient %}
+              <button class="btn btn-primary btn-block">Confirm booking</button>
+            {% else %}
+              <p class="muted small">Only patient accounts can book appointments.</p>
+            {% endif %}
+          {% else %}
+            <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-primary btn-block">Log in to book</a>
+          {% endif %}
+        {% else %}
+          <div class="empty" style="margin-top:16px">No free slots on this day. Try another date.</div>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

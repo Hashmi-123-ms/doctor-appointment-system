@@ -1,0 +1,45 @@
+{% extends "core/base.html" %}
+{% block title %}My appointments{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head section-head">
+    <div><h1>My appointments</h1><p>Hi {{ user.first_name|default:user.username }}, here's your schedule.</p></div>
+    <a href="{% url 'doctor_list' %}" class="btn btn-primary">+ Book new</a>
+  </div>
+
+  <div class="card" style="margin-bottom:22px">
+    <h2>Upcoming</h2>
+    {% for a in upcoming %}
+      <div class="appt">
+        <div class="date-box"><small>{{ a.date|date:"M" }}</small><strong>{{ a.date|date:"j" }}</strong></div>
+        <div class="appt-body">
+          <h3>{{ a.doctor }}</h3>
+          <span class="muted small">{{ a.doctor.specialization }} · {{ a.date|date:"D" }}, {{ a.time|time:"g:i A" }}{% if a.reason %} · {{ a.reason }}{% endif %}</span>
+        </div>
+        {% include "core/_appt_status.html" %}
+        <form method="post" action="{% url 'cancel_appointment' a.pk %}" onsubmit="return confirm('Cancel this appointment?')">
+          {% csrf_token %}<button class="btn btn-danger btn-sm">Cancel</button>
+        </form>
+      </div>
+    {% empty %}
+      <div class="empty" style="margin-top:14px">No upcoming appointments. <a href="{% url 'doctor_list' %}">Find a doctor →</a></div>
+    {% endfor %}
+  </div>
+
+  {% if past %}
+  <div class="card">
+    <h2>History</h2>
+    {% for a in past %}
+      <div class="appt">
+        <div class="date-box"><small>{{ a.date|date:"M" }}</small><strong>{{ a.date|date:"j" }}</strong></div>
+        <div class="appt-body">
+          <h3>{{ a.doctor }}</h3>
+          <span class="muted small">{{ a.date|date:"j M Y" }}, {{ a.time|time:"g:i A" }}</span>
+        </div>
+        {% include "core/_appt_status.html" %}
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

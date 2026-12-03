@@ -1,0 +1,9 @@
+{% with u=request.resolver_match.url_name %}
+<div class="subnav">
+  <a href="{% url 'admin_dashboard' %}" class="chip {% if u == 'admin_dashboard' %}active{% endif %}">Overview</a>
+  <a href="{% url 'admin_doctors' %}" class="chip {% if u == 'admin_doctors' %}active{% endif %}">Doctors</a>
+  <a href="{% url 'admin_patients' %}" class="chip {% if u == 'admin_patients' %}active{% endif %}">Patients</a>
+  <a href="{% url 'admin_appointments' %}" class="chip {% if u == 'admin_appointments' %}active{% endif %}">Bookings</a>
+  {% if user.is_staff %}<a href="/admin/" class="chip">Django admin ↗</a>{% endif %}
+</div>
+{% endwith %}

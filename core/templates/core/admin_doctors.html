@@ -1,0 +1,45 @@
+{% extends "core/base.html" %}
+{% block title %}Doctors{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head"><h1>Doctors</h1><p>Add doctors, set specialities and control who appears to patients.</p></div>
+  {% include "core/_admin_nav.html" %}
+  <div class="two-col">
+    <div>
+      <div class="card">
+        <h2>Add a doctor</h2>
+        <p class="muted small" style="margin:4px 0 16px">Creates their login. Share the username and password with them.</p>
+        <form method="post">
+          {% csrf_token %}
+          <div class="form-grid">{% for field in form %}{% include "core/_field.html" %}{% endfor %}</div>
+          <button name="add_doctor" class="btn btn-primary btn-block">Add doctor</button>
+        </form>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h3>Add a speciality</h3>
+        <form method="post" class="inline-form" style="margin-top:12px">
+          {% csrf_token %}
+          <div class="field">{{ spec_form.name }}</div>
+          <button name="add_spec" class="btn btn-ghost">Add</button>
+        </form>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Doctor</th><th>Fee</th><th>Bookings</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for d in doctors %}
+          <tr>
+            <td><strong>{{ d }}</strong><br><span class="muted small">{{ d.specialization }} · @{{ d.user.username }}</span></td>
+            <td>₹{{ d.fee }}</td>
+            <td>{{ d.n }}</td>
+            <td>{% if d.is_active %}<span class="badge confirmed">Active</span>{% else %}<span class="badge off">Hidden</span>{% endif %}</td>
+            <td><form method="post" action="{% url 'admin_toggle_doctor' d.pk %}">{% csrf_token %}<button class="btn btn-ghost btn-sm">{% if d.is_active %}Hide{% else %}Show{% endif %}</button></form></td>
+          </tr>
+        {% empty %}<tr><td colspan="5"><div class="empty">No doctors yet.</div></td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

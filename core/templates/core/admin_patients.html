@@ -1,0 +1,28 @@
+{% extends "core/base.html" %}
+{% block title %}Patients{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head"><h1>Patients</h1><p>{{ patients|length }} registered</p></div>
+  {% include "core/_admin_nav.html" %}
+  <form class="inline-form" style="margin-bottom:16px;max-width:460px">
+    <div class="field"><input type="search" name="q" value="{{ q }}" placeholder="Search name, username or email…"></div>
+    <button class="btn btn-primary">Search</button>
+  </form>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Contact</th><th>Joined</th><th>Bookings</th><th></th></tr></thead>
+      <tbody>
+      {% for p in patients %}
+        <tr>
+          <td><strong>{{ p }}</strong><br><span class="muted small">@{{ p.username }}</span></td>
+          <td>{{ p.email|default:"—" }}<br><span class="muted small">{{ p.phone }}</span></td>
+          <td class="muted">{{ p.date_joined|date:"j M Y" }}</td>
+          <td>{{ p.n }}</td>
+          <td><form method="post" action="{% url 'admin_delete_patient' p.pk %}" onsubmit="return confirm('Delete this patient and all their bookings?')">{% csrf_token %}<button class="btn btn-danger btn-sm">Delete</button></form></td>
+        </tr>
+      {% empty %}<tr><td colspan="5"><div class="empty">No patients found.</div></td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

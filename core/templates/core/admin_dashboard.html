@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head"><h1>Admin overview</h1><p>Manage doctors, patients and bookings.</p></div>
+  {% include "core/_admin_nav.html" %}
+  <div class="stats">
+    <div class="stat"><span>Doctors</span><strong>{{ stats.doctors }}</strong></div>
+    <div class="stat"><span>Patients</span><strong>{{ stats.patients }}</strong></div>
+    <div class="stat"><span>All bookings</span><strong>{{ stats.appointments }}</strong></div>
+    <div class="stat"><span>Today</span><strong>{{ stats.today }}</strong></div>
+  </div>
+  <div class="section-head"><h2>Latest bookings</h2><a href="{% url 'admin_appointments' %}">See all →</a></div>
+  {% include "core/_appt_table.html" with appointments=recent %}
+</div>
+{% endblock %}

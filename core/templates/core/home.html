@@ -1,0 +1,53 @@
+{% extends "core/base.html" %}
+{% block title %}Book a doctor{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div>
+      <h1>Find the right doctor.<br><span>Book in a minute.</span></h1>
+      <p class="lead">See real-time availability from trusted specialists and reserve your slot online. No phone calls, no waiting.</p>
+      <form class="search" action="{% url 'doctor_list' %}">
+        <input type="search" name="q" placeholder="Search by doctor or speciality…">
+        <button class="btn btn-primary">Search</button>
+      </form>
+    </div>
+    <div class="hero-card">
+      <h3>How it works</h3>
+      <ol class="steps" style="margin-top:16px">
+        <li><b>1</b><div><strong>Choose a doctor</strong><br><span class="muted small">Filter by speciality, experience and fee.</span></div></li>
+        <li><b>2</b><div><strong>Pick a free slot</strong><br><span class="muted small">Live availability for the next two weeks.</span></div></li>
+        <li><b>3</b><div><strong>Get confirmed</strong><br><span class="muted small">Track and manage visits from your dashboard.</span></div></li>
+      </ol>
+      <div class="hero-stats">
+        <div><strong>{{ stats.doctors }}</strong><span class="muted small">Doctors</span></div>
+        <div><strong>{{ stats.specialities }}</strong><span class="muted small">Specialities</span></div>
+        <div><strong>{{ stats.appointments }}</strong><span class="muted small">Bookings</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if specializations %}
+<section class="section" style="padding-bottom:0">
+  <div class="container">
+    <div class="section-head"><h2>Browse by speciality</h2></div>
+    <div class="chips">
+      {% for s in specializations %}<a class="chip" href="{% url 'doctor_list' %}?specialization={{ s.pk }}">{{ s.name }}</a>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Available doctors</h2>
+      <a href="{% url 'doctor_list' %}">View all →</a>
+    </div>
+    <div class="grid grid-3">
+      {% for d in doctors %}{% include "core/_doctor_card.html" %}
+      {% empty %}<div class="empty">No doctors added yet.</div>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
